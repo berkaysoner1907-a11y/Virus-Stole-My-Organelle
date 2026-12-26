@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organelle Rescue — Bio-Crisis</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="viewport-stage">
+    <canvas id="scene-canvas" aria-label="Full-screen city background with character, virus, and organelle visuals"></canvas>
+
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-tag">BIO-DEVICE // v3.4</span>
+        <h1>Organelle Rescue</h1>
+      </div>
+
+      <div class="hud">
+        <div class="hud-item">
+          <span class="hud-label">LIVES</span>
+          <span id="lives-display" class="hud-value is-ok">3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span id="score-display" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">SAVED</span>
+          <span id="saved-display" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">BEST</span>
+          <span id="best-display" class="hud-value">0</span>
+        </div>
+        <button id="menu-open-btn" class="btn btn-ghost" type="button">Menu</button>
+        <button id="sound-btn" class="btn btn-ghost" type="button" aria-label="Toggle sound">
+          Sound: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Start Menu -->
+    <div id="start-menu-modal" class="modal-backdrop">
+      <div class="modal-card menu-card" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <span class="eyebrow">GLOBAL BIO-VIRUS ALERT</span>
+        <h2 id="menu-title">Organelle Rescue</h2>
+        <p class="modal-reason">
+          A rogue virus has breached human cells, disabling vital organelles one by one. You have <strong>3 lives</strong> and <strong>25 seconds</strong> per breach—read your scanner and slot in the right spare before the signal goes flat.
+        </p>
+
+        <div class="menu-actions">
+          <button id="menu-start-btn" class="btn btn-primary btn-full" type="button">
+            Start (Read Briefing First)
+          </button>
+          <button id="menu-direct-btn" class="btn btn-secondary btn-full" type="button">
+            Start Immediately (Skip Briefing)
+          </button>
+          <button id="menu-briefing-only-btn" class="btn btn-ghost btn-full" type="button">
+            Open Briefing Guide
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Untimed Optional Briefing -->
+    <div id="briefing-modal" class="modal-backdrop" hidden>
+      <div class="modal-card briefing-card" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+        <div class="briefing-top">
+          <div>
+            <span class="eyebrow">EMERGENCY BRIEFING // NO TIME LIMIT</span>
+            <h2 id="briefing-title">Virus vs. Human Organelles</h2>
+          </div>
+          <div class="briefing-controls">
+            <button id="skip-briefing-btn" class="btn btn-primary" type="button">
+              Skip &amp; Play &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div class="briefing-steps">
+          <div class="briefing-step is-now">
+            <span class="step-badge">1</span>
+            <div>
+              <strong>The Silent Collapse</strong>
+              <p>A rogue virus has breached human cells, shutting down vital organelles one by one. Without them, every system inches closer to total shutdown—and you have <strong>25.0 seconds</strong> before the damage becomes fatal.</p>
+            </div>
+          </div>
+
+          <div class="briefing-step is-now">
+            <span class="step-badge">2</span>
+            <div>
+              <strong>Field Scanner Protocol</strong>
+              <p>Your handheld bio-scanner locks onto the compromised organelle in real time, decoding its structure, role, and hidden traits while the virus stalks the field.</p>
+            </div>
+          </div>
+
+          <div class="briefing-step is-now">
+            <span class="step-badge">3</span>
+            <div>
+              <strong>Pocket Override — Survive or Flatline</strong>
+              <p>Reach into your spare organelle pocket and slot in the exact match before the clock hits zero. Every right swap keeps you breathing and scores points; every wrong move or expired timer costs a life—<strong>3 lives</strong> total, and when they're gone, the signal goes flat.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row briefing-footer-row">
+          <button id="briefing-continue-btn" class="btn btn-primary btn-full" type="button">
+            Start Game Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Question & Choices Panel -->
+    <main class="overlay-dock" aria-live="polite">
+      <section class="panel question-zone">
+        <div class="scanner-head">
+          <div>
+            <span class="eyebrow">SCANNER DEVICE // TAKEN ORGANELLE</span>
+            <h2 id="alert-title">Ready for virus scan</h2>
+          </div>
+          <div class="timer-box">
+            <span id="timer-text" class="timer-num">25.0s</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="timer-bar" class="progress-fill"></div>
+        </div>
+
+        <div class="clue-box">
+          <div class="clue-meta">
+            <span class="clue-label">ORGANELLE TRAITS</span>
+            <span id="cell-status" class="status-pill">STANDBY</span>
+          </div>
+          <p id="clue-text" class="clue-text">
+            Open Menu or click Start to face the 25-second organelle virus.
+          </p>
+          <div id="clue-tags" class="clue-tags"></div>
+        </div>
+
+        <div id="feedback-banner" class="feedback-banner" hidden></div>
+
+        <div class="action-row">
+          <button id="start-btn" class="btn btn-primary" type="button">Start Run</button>
+          <button id="briefing-btn" class="btn btn-secondary" type="button">Briefing</button>
+        </div>
+      </section>
+
+      <section class="panel choices-zone">
+        <div class="panel-head">
+          <span class="eyebrow">SPARE ORGANELLE POCKET</span>
+          <span class="hint-inline">3 lives — pick the matching spare in 25.0s</span>
+        </div>
+
+        <div id="pocket-grid" class="pocket-grid"></div>
+      </section>
+    </main>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <span class="eyebrow">FLATLINE // ALL 3 LIVES LOST</span>
+        <h2 id="gameover-title">You Died</h2>
+        <p id="gameover-reason" class="modal-reason"></p>
+
+        <div class="diagnostic-box">
+          <div class="diag-row">
+            <span>Last Target Organelle:</span>
+            <strong id="diag-target"></strong>
+          </div>
+          <div class="diag-row">
+            <span>Last Pick:</span>
+            <strong id="diag-choice"></strong>
+          </div>
+          <p id="diag-explanation" class="diag-text"></p>
+        </div>
+
+        <div class="modal-stats">
+          <div><span>Score</span><strong id="final-score">0</strong></div>
+          <div><span>Saved</span><strong id="final-saved">0</strong></div>
+          <div><span>Best</span><strong id="final-best">0</strong></div>
+        </div>
+
+        <div class="action-row">
+          <button id="modal-retry-btn" class="btn btn-primary btn-full" type="button">
+            Play Again
+          </button>
+          <button id="modal-menu-btn" class="btn btn-secondary" type="button">
+            Menu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
